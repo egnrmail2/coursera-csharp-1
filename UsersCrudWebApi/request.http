@@ -1,0 +1,178 @@
+### Variables
+@baseUrl = https://localhost:7244
+@apiKey = admin-key-123
+@apiKeyUser = user-key-456
+
+### Health Check (público, no requiere autenticación)
+GET {{baseUrl}}/health
+
+### Root (público)
+GET {{baseUrl}}/
+
+### ========================================
+### PRUEBAS SIN AUTENTICACIÓN (deben fallar)
+### ========================================
+
+### Obtener usuarios SIN API Key (debe fallar con 401)
+GET {{baseUrl}}/usuarios
+
+### ========================================
+### CRUD DE USUARIOS CON AUTENTICACIÓN
+### ========================================
+
+### Obtener todos los usuarios
+GET {{baseUrl}}/usuarios
+X-API-Key: {{apiKey}}
+
+### Obtener usuario por ID (existe)
+GET {{baseUrl}}/usuarios/1
+X-API-Key: {{apiKey}}
+
+### Obtener usuario por ID (no existe)
+GET {{baseUrl}}/usuarios/999
+X-API-Key: {{apiKey}}
+
+### Crear nuevo usuario
+POST {{baseUrl}}/usuarios
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "Pedro García",
+  "email": "pedro@test.com",
+  "rol": "User"
+}
+
+### Crear usuario sin especificar rol (usará "User" por defecto)
+POST {{baseUrl}}/usuarios
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "María López",
+  "email": "maria@test.com"
+}
+
+### Crear usuario con email duplicado (debe fallar)
+POST {{baseUrl}}/usuarios
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "Juan Duplicado",
+  "email": "juan@test.com"
+}
+
+### Actualizar usuario completo
+PUT {{baseUrl}}/usuarios/2
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "Juan Actualizado",
+  "email": "juan.nuevo@test.com",
+  "rol": "Admin"
+}
+
+### Actualizar solo el nombre del usuario
+PUT {{baseUrl}}/usuarios/2
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "Juan Pérez"
+}
+
+### Actualizar usuario que no existe (debe fallar)
+PUT {{baseUrl}}/usuarios/999
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "No Existe"
+}
+
+### Eliminar usuario
+DELETE {{baseUrl}}/usuarios/2
+X-API-Key: {{apiKey}}
+
+### Eliminar usuario que no existe (debe fallar)
+DELETE {{baseUrl}}/usuarios/999
+X-API-Key: {{apiKey}}
+
+### ========================================
+### PRUEBAS CON DIFERENTES API KEYS
+### ========================================
+
+### Obtener usuarios con API Key de usuario normal
+GET {{baseUrl}}/usuarios
+X-API-Key: {{apiKeyUser}}
+
+### Crear usuario con API Key inválida (debe fallar con 403)
+POST {{baseUrl}}/usuarios
+X-API-Key: invalid-key-999
+Content-Type: application/json
+
+{
+  "nombre": "Test",
+  "email": "test@test.com"
+}
+
+### ========================================
+### FLUJO COMPLETO
+### ========================================
+
+### 1. Ver usuarios iniciales
+GET {{baseUrl}}/usuarios
+X-API-Key: {{apiKey}}
+
+###
+
+### 2. Crear nuevo usuario
+# @name crearUsuario
+POST {{baseUrl}}/usuarios
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "Carlos Ruiz",
+  "email": "carlos@test.com",
+  "rol": "User"
+}
+
+###
+
+### 3. Obtener el usuario recién creado (usar ID del response anterior)
+GET {{baseUrl}}/usuarios/3
+X-API-Key: {{apiKey}}
+
+###
+
+### 4. Actualizar el usuario
+PUT {{baseUrl}}/usuarios/3
+X-API-Key: {{apiKey}}
+Content-Type: application/json
+
+{
+  "nombre": "Carlos Ruiz Actualizado",
+  "email": "carlos.ruiz@test.com",
+  "rol": "Admin"
+}
+
+###
+
+### 5. Verificar la actualización
+GET {{baseUrl}}/usuarios/3
+X-API-Key: {{apiKey}}
+
+###
+
+### 6. Eliminar el usuario
+DELETE {{baseUrl}}/usuarios/3
+X-API-Key: {{apiKey}}
+
+###
+
+### 7. Verificar que fue eliminado (debe retornar 404)
+GET {{baseUrl}}/usuarios/3
+X-API-Key: {{apiKey}}
